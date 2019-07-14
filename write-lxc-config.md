@@ -2,7 +2,8 @@
 
 lxc.net.0.type = empty  
 lxc.rootfs.path = dir:/lxc/guest  
-lxc.signal.halt = SIGUSR1  
+#lxc.signal.halt = SIGUSR1  
+lxc.signal.halt = SIGRTMIN+3
 lxc.signal.reboot = SIGTERM  
 lxc.uts.name = "busybox"  
 lxc.tty.max = 1  
@@ -26,8 +27,8 @@ lxc.net.0.type = empty
 lxc.rootfs.path = dir:/lxc/guest  
 ゲスト用のrootfsのパス。  
 
-lxc.signal.halt = SIGUSR1  
-ゲストを終了させるときに配信するシグナル。sysvinitもsystemdもこれでは終了しないのでrootfsかコンフィグを直さないといけない。  
+lxc.signal.halt = SIGRTMIN+3 
+ゲストを終了させるときに配信するシグナル。rockoのsystemdはSIGRTMIN+3、sysvinitは不明。  
 
 lxc.signal.reboot = SIGTERM  
 ゲストを終了させるときに配信するシグナル。たぶんこれも修正必要。  
