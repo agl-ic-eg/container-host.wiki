@@ -3,7 +3,7 @@
 lxc.net.0.type = empty  
 lxc.rootfs.path = dir:/lxc/guest  
 #lxc.signal.halt = SIGUSR1  
-lxc.signal.halt = SIGRTMIN+3
+lxc.signal.halt = SIGRTMIN+3  
 lxc.signal.reboot = SIGTERM  
 lxc.uts.name = "busybox"  
 lxc.tty.max = 1  
