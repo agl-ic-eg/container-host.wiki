@@ -14,5 +14,15 @@ Q. alsaをコンテナの中で使いたい
 
 A. configに設定を追加することで見えるようになった  
     lxc.cgroup.devices.allow = c 116:* rwm  
-    lxc.mount.entry = /dev/snd dev/snd none bind,optional,create=dir
+    lxc.mount.entry = /dev/snd dev/snd none bind,optional,create=dir  
+
+
+Q. canをどう取り扱うか？
+
+A. socket canのnamespace対応が、4.14あたりから入っている。仮想イーサのような仮想デバイス(ブリッジ)はsocket canにのっていないが、cangwの機能を使うと、カーネル空間でcanデバイス間のルーティングをしてくれる。
+   host/guestの役割によって構成は変わるが、can0→vcan0のルーティング設定をして、can0をhost、vcan0をguestに割り振ることでhost/guestでのcan共有ができそう。
+
+
+
+
 
