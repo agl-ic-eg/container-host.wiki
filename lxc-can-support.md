@@ -28,3 +28,42 @@ lxc_create_network_privにある、
 		}
 
 が実処理への振り分け部分にようなので、ここでvxcan用の処理に分岐させる。
+
+デバイスの種類の追加は、network.hのこれを変えれば良いらしい。
+
+	enum {
+		LXC_NET_EMPTY,
+		LXC_NET_VETH,
+		LXC_NET_MACVLAN,
+		LXC_NET_IPVLAN,
+		LXC_NET_PHYS,
+		LXC_NET_VLAN,
+		LXC_NET_NONE,
+		LXC_NET_VXCAN,
+		LXC_NET_MAXCONFTYPE,
+	};
+
+これに連動して、この2つのテーブルにもハンドラを追加する
+
+	static  instantiate_cb netdev_conf[LXC_NET_MAXCONFTYPE + 1] = {
+		[LXC_NET_VETH]    = instantiate_veth,
+		[LXC_NET_MACVLAN] = instantiate_macvlan,
+		[LXC_NET_IPVLAN]  = instantiate_ipvlan,
+		[LXC_NET_VLAN]    = instantiate_vlan,
+		[LXC_NET_PHYS]    = instantiate_phys,
+		[LXC_NET_EMPTY]   = instantiate_empty,
+		[LXC_NET_NONE]    = instantiate_none,
+		[LXC_NET_VXCAN]   = instantiate_vxcan,
+	};
+
+	static  instantiate_cb netdev_deconf[LXC_NET_MAXCONFTYPE + 1] = {
+		[LXC_NET_VETH]    = shutdown_veth,
+		[LXC_NET_MACVLAN] = shutdown_macvlan,
+		[LXC_NET_IPVLAN]  = shutdown_ipvlan,
+		[LXC_NET_VLAN]    = shutdown_vlan,
+		[LXC_NET_PHYS]    = shutdown_phys,
+		[LXC_NET_EMPTY]   = shutdown_empty,
+		[LXC_NET_NONE]    = shutdown_none,
+		[LXC_NET_VXCAN]   = shutdown_vxcan,
+	};
+
