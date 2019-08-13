@@ -43,7 +43,7 @@ lxc_create_network_privにある、
 		LXC_NET_MAXCONFTYPE,
 	};
 
-これに連動して、この2つのテーブルにもハンドラを追加する
+これに連動して、network.cにあるこの2つのテーブルにもハンドラを追加する
 
 	static  instantiate_cb netdev_conf[LXC_NET_MAXCONFTYPE + 1] = {
 		[LXC_NET_VETH]    = instantiate_veth,
@@ -66,4 +66,47 @@ lxc_create_network_privにある、
 		[LXC_NET_NONE]    = shutdown_none,
 		[LXC_NET_VXCAN]   = shutdown_vxcan,
 	};
+
+コンフィグファイルとの対応付けは、confile.cにそのまんまべた書きだった。
+
+	static int set_config_net_type(const char *key, const char *value,
+				       struct lxc_conf *lxc_conf, void *data)
+	{
+		struct lxc_netdev *netdev = data;
+	
+		if (lxc_config_value_empty(value))
+			return clr_config_net_type(key, lxc_conf, data);
+	
+		if (!netdev)
+			return -1;
+	
+		if (strcmp(value, "veth") == 0) {
+			netdev->type = LXC_NET_VETH;
+			lxc_list_init(&netdev->priv.veth_attr.ipv4_routes);
+			lxc_list_init(&netdev->priv.veth_attr.ipv6_routes);
+			lxc_veth_mode_to_flag(&netdev->priv.veth_attr.mode, "bridge");
+		} else if (strcmp(value, "macvlan") == 0) {
+			netdev->type = LXC_NET_MACVLAN;
+			lxc_macvlan_mode_to_flag(&netdev->priv.macvlan_attr.mode, "private");
+		} else if (strcmp(value, "ipvlan") == 0) {
+			netdev->type = LXC_NET_IPVLAN;
+			lxc_ipvlan_mode_to_flag(&netdev->priv.ipvlan_attr.mode, "l3");
+			lxc_ipvlan_isolation_to_flag(&netdev->priv.ipvlan_attr.isolation, "bridge");
+		} else if (strcmp(value, "vlan") == 0) {
+			netdev->type = LXC_NET_VLAN;
+		} else if (strcmp(value, "phys") == 0) {
+			netdev->type = LXC_NET_PHYS;
+		} else if (strcmp(value, "empty") == 0) {
+			netdev->type = LXC_NET_EMPTY;
+		} else if (strcmp(value, "none") == 0) {
+			netdev->type = LXC_NET_NONE;
+		} else if (strcmp(value, "vxcan") == 0) {
+			netdev->type = LXC_NET_VXCAN;
+		} else {
+			ERROR("Invalid network type %s", value);
+			return -1;
+		}
+	
+		return 0;
+	}
 
